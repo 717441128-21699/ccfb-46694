@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>提词器 · 主持人</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="prompt.css" />
+</head>
+<body class="prompt">
+  <div class="prompt-app">
+    <header class="p-top">
+      <div class="p-show">
+        <div class="name" id="pShowName">—</div>
+        <div class="sub" id="pShowSub">—</div>
+      </div>
+      <span class="p-live-pill idle" id="pLivePill"><span class="dot"></span><span class="txt">未开播</span></span>
+      <div class="spacer"></div>
+      <div class="p-hour">
+        <span class="lab">距整点</span>
+        <span class="v num" id="pHour">--:--</span>
+      </div>
+      <div class="p-hour">
+        <span class="lab">距报时</span>
+        <span class="v num" id="pSignal">--:--</span>
+      </div>
+      <div class="num p-clock" id="pClock">--:--:--</div>
+    </header>
+
+    <main class="p-main">
+      <div class="p-now-head">
+        <span class="type-pill" id="pType">—</span>
+        <span class="p-no num" id="pNo"></span>
+        <span class="p-title" id="pTitle">等待开播</span>
+        <div class="p-countdown">
+          <div class="ring" id="pRing">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="#141f2c" stroke-width="7" />
+              <circle id="pRingArc" cx="50" cy="50" r="44" fill="none" stroke="#45c2ff" stroke-width="7"
+                      stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"
+                      transform="rotate(-90 50 50)" />
+            </svg>
+            <div class="rc-val"><b id="pRemain">--</b><span id="pRemainLab">剩余秒</span></div>
+          </div>
+          <div class="side">
+            <div><span class="k">计划 </span><span class="v" id="pPlanned">—</span></div>
+            <div><span class="k">已播 </span><span class="v" id="pElapsed">—</span></div>
+            <div><span class="k">下条 </span><span class="v" id="pNextSec">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-cut-notice" id="pCutNotice">
+        <span class="tag">撤稿</span>
+        <span id="pCutText">—</span>
+      </div>
+
+      <div class="p-script" id="pScript">
+        <div class="p-script-body" id="pBody"></div>
+        <div class="p-script-empty" id="pEmpty">
+          <div class="big" id="pEmptyBig">等待开播</div>
+          <div class="small" id="pEmptySmall">导播开播后，这里显示当前稿件正文</div>
+        </div>
+        <div class="p-note-badge" id="pNote" style="display:none"></div>
+      </div>
+
+      <div class="p-next">
+        <span class="lab">下一条</span>
+        <span class="nx-title" id="pNextTitle">—</span>
+        <span class="nx-sec num" id="pNextDur">—</span>
+        <div class="upcoming" id="pUpcoming"></div>
+      </div>
+    </main>
+
+    <footer class="p-bottom">
+      <span class="k">播出进度</span>
+      <div class="prog"><div class="bar"><i id="pProgBar" style="width:0%"></i></div></div>
+      <span><span class="k">本条计划 </span><span class="v" id="pBottomPlanned">—</span></span>
+      <span><span class="k">单内剩余 </span><span class="v" id="pBottomRest">—</span></span>
+      <span><span class="k">广告余量 </span><span class="v" id="pAdMargin">—</span></span>
+      <span class="spacer"></span>
+      <span><span class="k">序号 </span><span class="v" id="pBottomIdx">—</span></span>
+    </footer>
+  </div>
+
+  <div class="p-toast" id="pToast"></div>
+  <script src="common.js"></script>
+  <script src="prompt.js"></script>
+</body>
+</html>

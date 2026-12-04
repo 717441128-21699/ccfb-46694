@@ -1,0 +1,19 @@
+{
+  "name": "live-rundown",
+  "version": "1.0.0",
+  "description": "广播新闻直播间串联单、提词与播出日志系统",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/engine.test.js",
+    "smoke": "electron tests/smoke.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "productName": "直播串联单",
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

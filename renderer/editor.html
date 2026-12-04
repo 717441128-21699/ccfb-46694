@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>直播串联单 · 导播台</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body class="editor">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">联</div>
+        <div>
+          <div class="brand-title">直播串联单</div>
+          <div class="brand-sub">导播台 · 新闻频道</div>
+        </div>
+      </div>
+
+      <div class="show-switch">
+        <select class="select" id="showSelect" title="切换节目"></select>
+        <button class="btn sm" id="newShowBtn" title="新建节目">＋ 新建</button>
+        <button class="btn sm" id="dupShowBtn" title="复制当前节目">复制</button>
+        <span class="show-status-pill" id="showStatus"><span class="dot"></span><span class="txt">草稿</span></span>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="clock-block">
+        <div class="num clock-now" id="clockNow">--:--:--</div>
+        <div class="clock-hour">
+          <span>距整点</span><span class="num v" id="clockHour">--:--</span>
+        </div>
+        <div class="clock-hour">
+          <span>距报时</span><span class="num v" id="clockSignal">--:--</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn sm" id="openPromptBtn">提词屏</button>
+        <button class="btn sm" id="openLogBtn">播出日志</button>
+        <button class="btn sm" id="showSettingsBtn">节目设置</button>
+      </div>
+    </header>
+
+    <div class="main">
+      <div class="left-col">
+        <section class="status-strip">
+          <div class="st-cell">
+            <div class="st-label">正在播出</div>
+            <div class="st-value" id="stCurrent" style="font-size:19px">未开播</div>
+            <div class="st-sub" id="stCurrentSub">按“开播”开始计时</div>
+          </div>
+          <div class="st-cell">
+            <div class="st-label">本条剩余 / 已播</div>
+            <div class="st-value num" id="stRemain">--:--</div>
+            <div class="st-sub" id="stRemainSub">计划 —</div>
+          </div>
+          <div class="st-cell">
+            <div class="st-label">报时前余量</div>
+            <div class="st-value num" id="stMargin">--:--</div>
+            <div class="st-sub" id="stMarginSub">广告余量 —</div>
+          </div>
+          <div class="st-actions">
+            <button class="btn lg primary" id="startBtn">开播</button>
+            <button class="btn lg" id="nextBtn">下一条 ▸</button>
+            <button class="btn danger" id="endBtn" style="display:none">结束直播</button>
+          </div>
+        </section>
+
+        <div class="overshoot-banner" id="overshootBanner">
+          <span class="tag">拖时</span>
+          <span id="overshootText"></span>
+          <span class="spacer"></span>
+          <button class="btn sm" id="overshootFix">按建议处理</button>
+        </div>
+
+        <section class="rundown-wrap">
+          <div class="rundown-head">
+            <span class="title">串联单</span>
+            <span class="count" id="entryCount">— 条</span>
+            <span class="badge" id="totalDur">—</span>
+            <span class="spacer"></span>
+            <button class="btn sm" id="addEntryBtn">＋ 添加条目</button>
+            <button class="btn sm ghost" id="resetTplBtn" title="用示例串联单覆盖当前节目">载入示例</button>
+          </div>
+          <div class="rundown-scroll scroll" id="rundownScroll">
+            <div class="grid-cols thead">
+              <div>序 / 状态</div>
+              <div>计划时间</div>
+              <div>硬点</div>
+              <div>稿件 / 内容</div>
+              <div style="text-align:center">计划时长</div>
+              <div style="text-align:center">已播 / 偏差</div>
+              <div style="text-align:center">预计结束</div>
+              <div style="text-align:center">状态</div>
+              <div style="text-align:right">操作</div>
+            </div>
+            <div id="rows"></div>
+            <div class="log-empty" id="rowsEmpty" style="display:none">串联单是空的，点“添加条目”开始编排</div>
+          </div>
+        </section>
+
+        <section class="drawer" id="drawer">
+          <div class="drawer-head">
+            <div class="type-chips" id="typeChips"></div>
+            <span class="spacer"></span>
+            <button class="btn sm ghost" id="drawerClose">收起</button>
+          </div>
+          <div class="drawer-body scroll">
+            <div class="drawer-fields">
+              <div class="field">
+                <label class="field-label">稿件标题</label>
+                <input class="input" id="edTitle" placeholder="例：本市地铁三号线今日开通试运营" />
+              </div>
+              <div class="field">
+                <label class="field-label">正文（提词屏按这里显示；时长按字数 × 主持人语速估算）</label>
+                <textarea class="textarea" id="edBody" rows="8" placeholder="粘贴或输入稿件正文…"></textarea>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label" id="edSecLabel">计划时长（秒，留空 = 按语速自动计算）</label>
+                  <input class="input num" id="edSec" type="number" min="0" step="1" placeholder="自动" />
+                </div>
+                <div class="field">
+                  <label class="field-label">广告客户（同一客户两条广告需隔节目）</label>
+                  <input class="input" id="edAdClient" placeholder="例：蓝天乳业" />
+                </div>
+                <div class="field">
+                  <label class="field-label">硬点时刻（整点报时）</label>
+                  <input class="input num" id="edHardAt" placeholder="HH:MM:SS" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">导播备注（会显示在提词屏与日志）</label>
+                <input class="input" id="edNotes" placeholder="例：临时压到 40 秒 / 记者连线改口播" />
+              </div>
+            </div>
+            <div class="drawer-side">
+              <div class="time-est">
+                <div class="st-label">预计时长</div>
+                <div class="num big" id="estSec">—</div>
+                <div class="calc" id="estCalc"></div>
+              </div>
+              <div class="side-btn-row">
+                <button class="btn sm" id="edSave">保存修改</button>
+                <button class="btn sm" id="edPrev">移到上一条</button>
+                <button class="btn sm" id="edNext">移到下一条</button>
+              </div>
+              <div class="side-btn-row">
+                <button class="btn sm danger" id="edCut">撤稿</button>
+                <button class="btn sm" id="edRestore" style="display:none">恢复此稿</button>
+                <button class="btn sm ghost" id="edDelete">删除</button>
+              </div>
+              <div class="hint" id="edHint"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="right-col">
+        <div class="side-scroll scroll">
+          <div class="card">
+            <div class="card-head"><span class="t">播出校验</span><span class="spacer"></span><span id="issueCount" class="badge">—</span></div>
+            <div class="card-body" id="issues"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="t">砍稿建议</span><span class="spacer"></span><span class="badge" id="suggestBadge">无赤字</span></div>
+            <div class="card-body" id="suggest"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="t">广告排期</span><span class="spacer"></span><span class="badge" id="adBadge">—</span></div>
+            <div class="card-body" id="ads"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="t">节目信息</span><span class="spacer"></span></div>
+            <div class="card-body">
+              <div class="field">
+                <label class="field-label">主持人语速（字/分钟）</label>
+                <div class="field-row">
+                  <input class="input num" id="speechCpm" type="number" min="60" max="400" step="5" />
+                  <input class="input num" id="speechRate" type="number" min="0.5" max="2" step="0.05" title="语速修正系数" />
+                </div>
+                <div class="hint">计划时长 = 正文有效字数 ÷ (语速 × 系数) + 1 秒缓冲。改完自动重算全部稿件。</div>
+              </div>
+              <div class="hint" id="speechPreview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-add">
+          <div class="qa-label">快速插入（默认插入到选中条目之后；选中广告/报时则插在其前）</div>
+          <div class="qa-grid" id="quickAdd"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <script src="common.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

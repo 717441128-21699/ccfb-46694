@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>播出日志</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body class="editor">
+  <div class="log-page">
+    <header class="log-head">
+      <div class="title">播出日志</div>
+      <span class="badge" id="logShowName">—</span>
+      <span class="badge" id="logShowTime">—</span>
+      <span class="spacer"></span>
+      <button class="btn sm" id="exportBtn">导出 CSV</button>
+      <button class="btn sm ghost" id="revealBtn">在文件夹中显示</button>
+    </header>
+
+    <section class="log-summary">
+      <div class="cell"><span class="k">计划总长</span><span class="v num" id="sumPlanned">—</span></div>
+      <div class="cell"><span class="k">已播条目</span><span class="v num" id="sumPlayed">—</span></div>
+      <div class="cell"><span class="k">实际播出总长</span><span class="v num" id="sumActual">—</span></div>
+      <div class="cell"><span class="k">平均偏差</span><span class="v num" id="sumDev">—</span></div>
+      <div class="cell"><span class="k">广告 / 报时</span><span class="v num" id="sumHard">—</span></div>
+    </section>
+
+    <div class="log-table-wrap scroll">
+      <div class="log-grid-cols log-thead">
+        <div>序</div>
+        <div>状态</div>
+        <div>稿件</div>
+        <div>类型</div>
+        <div>计划开始</div>
+        <div>实际开始</div>
+        <div>实际结束</div>
+        <div>实际时长</div>
+        <div>偏差</div>
+        <div>客户</div>
+        <div>备注</div>
+      </div>
+      <div id="logRows"></div>
+      <div class="log-empty" id="logEmpty" style="display:none">还没有播出记录，开播后这里会逐条记下实际开始与结束时间</div>
+    </div>
+
+    <div class="event-list scroll" id="events"></div>
+  </div>
+  <div id="modalRoot"></div>
+  <script src="common.js"></script>
+  <script src="log.js"></script>
+</body>
+</html>
